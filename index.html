@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kalkulator oferty — lokatorzy</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f4f0; color: #1a1a18; min-height: 100vh; padding: 2rem 1.5rem; }
+  .container { max-width: 560px; margin: 0 auto; }
+  .header { margin-bottom: 2rem; }
+  .header p { font-size: 11px; color: #888; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 4px; }
+  .header h1 { font-size: 22px; font-weight: 500; color: #1a1a18; }
+  .card { background: #fff; border: 0.5px solid rgba(0,0,0,0.12); border-radius: 12px; padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
+  label { display: block; font-size: 13px; color: #666; margin-bottom: 10px; }
+  .input-row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  input[type=number] { flex: 1; font-size: 18px; font-weight: 500; padding: 10px 14px; border: 0.5px solid rgba(0,0,0,0.18); border-radius: 8px; background: #fff; color: #1a1a18; outline: none; font-family: inherit; }
+  input[type=number]:focus { border-color: #1D9E75; box-shadow: 0 0 0 2px rgba(29,158,117,0.15); }
+  .unit { font-size: 15px; color: #888; white-space: nowrap; }
+  input[type=range] { width: 100%; -webkit-appearance: none; appearance: none; height: 4px; border-radius: 2px; background: #e0e0da; outline: none; cursor: pointer; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #1D9E75; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+  input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: #1D9E75; cursor: pointer; border: none; }
+  .range-labels { display: flex; justify-content: space-between; font-size: 11px; color: #aaa; margin-top: 6px; }
+  .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1rem; }
+  .metric { background: #f5f4f0; border-radius: 8px; padding: 14px 16px; }
+  .metric p.label { font-size: 12px; color: #888; margin-bottom: 5px; }
+  .metric p.value { font-size: 22px; font-weight: 500; color: #1a1a18; }
+  .bar-card { background: #fff; border: 0.5px solid rgba(0,0,0,0.12); border-radius: 12px; padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
+  .bar-top { display: flex; justify-content: space-between; font-size: 12px; color: #aaa; margin-bottom: 8px; }
+  .bar-track { height: 10px; background: #e8e7e2; border-radius: 5px; overflow: hidden; }
+  .bar-fill { height: 100%; background: #1D9E75; border-radius: 5px; transition: width 0.15s ease; }
+  .bar-bottom { display: flex; justify-content: space-between; font-size: 12px; margin-top: 8px; }
+  .bar-offer { color: #0F6E56; font-weight: 500; }
+  .bar-pct { color: #aaa; }
+  .tiers { border: 0.5px solid rgba(0,0,0,0.12); border-radius: 8px; padding: 12px 16px; }
+  .tiers-title { font-size: 12px; font-weight: 500; color: #666; margin-bottom: 10px; }
+  .tiers-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .tier { font-size: 12px; color: #aaa; padding: 5px 8px; border-radius: 6px; transition: background 0.1s, color 0.1s; }
+  .tier.active { color: #1a1a18; font-weight: 500; background: #f0f0ea; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <p>Skup nieruchomości</p>
+    <h1>Kalkulator oferty — lokatorzy</h1>
+  </div>
+  <div class="card">
+    <label for="valueInput">Wartość rynkowa nieruchomości</label>
+    <div class="input-row">
+      <input type="number" id="valueInput" value="200000" min="150000" max="1000000" step="1000" />
+      <span class="unit">zł</span>
+    </div>
+    <input type="range" id="valueSlider" min="150000" max="1000000" step="5000" value="200000" />
+    <div class="range-labels"><span>150 000 zł</span><span>1 000 000 zł</span></div>
+  </div>
+  <div class="metrics">
+    <div class="metric"><p class="label">Oferta</p><p class="value" id="offerResult">—</p></div>
+    <div class="metric"><p class="label">% wartości</p><p class="value" id="percentResult">—</p></div>
+  </div>
+  <div class="bar-card">
+    <div class="bar-top"><span>0%</span><span>100%</span></div>
+    <div class="bar-track"><div class="bar-fill" id="offerBar" style="width:50%"></div></div>
+    <div class="bar-bottom">
+      <span class="bar-offer" id="barOfferLabel">Oferta: —</span>
+      <span class="bar-pct" id="barPctLabel">—</span>
+    </div>
+  </div>
+  <div class="tiers">
+    <p class="tiers-title">Progi (progresywne)</p>
+    <div class="tiers-grid">
+      <div class="tier" id="t1">150 000 – 200 000 zł → 50%</div>
+      <div class="tier" id="t2">200 000 – 300 000 zł → 50% do 60%</div>
+      <div class="tier" id="t3">300 000 – 400 000 zł → 60% do 65%</div>
+      <div class="tier" id="t4">400 000 – 500 000 zł → 65% do 70%</div>
+      <div class="tier" id="t5">500 000 zł i więcej → 75%</div>
+    </div>
+  </div>
+</div>
+<script>
+  function lerp(a,b,t){return a+(b-a)*t;}
+  function getPct(v){if(v<=200000)return 0.50;if(v<=300000)return lerp(0.50,0.60,(v-200000)/100000);if(v<=400000)return lerp(0.60,0.65,(v-300000)/100000);if(v<=500000)return lerp(0.65,0.70,(v-400000)/100000);return 0.75;}
+  function getTierId(v){if(v<=200000)return 't1';if(v<=300000)return 't2';if(v<=400000)return 't3';if(v<=500000)return 't4';return 't5';}
+  function fmt(n){return new Intl.NumberFormat('pl-PL',{maximumFractionDigits:0}).format(Math.round(n))+' zł';}
+  function update(){var v=Math.max(150000,parseFloat(document.getElementById('valueInput').value)||150000);var pct=getPct(v);var offer=v*pct;var pctDisplay=(pct*100).toFixed(1).replace('.0','')+'%';document.getElementById('offerResult').textContent=fmt(offer);document.getElementById('percentResult').textContent=pctDisplay;document.getElementById('offerBar').style.width=(pct*100)+'%';document.getElementById('barOfferLabel').textContent='Oferta: '+fmt(offer);document.getElementById('barPctLabel').textContent=pctDisplay+' wartości';var tierId=getTierId(v);['t1','t2','t3','t4','t5'].forEach(function(id){document.getElementById(id).classList.toggle('active',id===tierId);});}
+  var inp=document.getElementById('valueInput');var sld=document.getElementById('valueSlider');
+  inp.addEventListener('input',function(){sld.value=Math.min(1000000,Math.max(150000,this.value));update();});
+  sld.addEventListener('input',function(){inp.value=this.value;update();});
+  update();
+</script>
+</body>
+</html>
